@@ -8,7 +8,13 @@ The skill is self-contained. It targets Vue 2.6.12 and BootstrapVue 2.21.1 and d
 
 Ask Codex: `Install the skill from https://github.com/SamandarUralov/platon-page-skill/tree/main/platon-page`.
 
-Or run the bundled Codex installer:
+Or use the npm installer:
+
+```bash
+npx -y @samandaruralov/platon-page install --target codex
+```
+
+The installer refuses to overwrite an existing skill unless you add `--force`. You can also install directly from the repository with the bundled Codex installer:
 
 ```bash
 python3 ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github.py \
@@ -21,6 +27,12 @@ Restart or begin a new Codex turn after installation. Invoke it with `$platon-pa
 ## Install in Claude Code
 
 Install it globally so it is available in every Claude Code project:
+
+```bash
+npx -y @samandaruralov/platon-page install --target claude
+```
+
+Or install it directly from the repository:
 
 ```bash
 git clone --depth 1 https://github.com/SamandarUralov/platon-page-skill.git /tmp/platon-page-skill

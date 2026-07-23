@@ -1,0 +1,28 @@
+{
+  "name": "@samandaruralov/platon-page",
+  "version": "1.0.0",
+  "description": "Install the portable Platon runtime-page skill for Codex or Claude Code.",
+  "license": "MIT",
+  "bin": {
+    "platon-page": "bin/install.js"
+  },
+  "files": [
+    "bin",
+    "platon-page",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=16.7"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SamandarUralov/platon-page-skill.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SamandarUralov/platon-page-skill/issues"
+  },
+  "homepage": "https://github.com/SamandarUralov/platon-page-skill#readme",
+  "publishConfig": {
+    "access": "public"
+  }
+}
