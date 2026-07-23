@@ -49,11 +49,145 @@ Do not guess props, events, slots, or methods for Platon-specific components. If
 
 Avoid every other `$...` API unless the user supplies its exact contract.
 
+## Approved external chart fallback
+
+`platon-chart` is the default chart component. Use it first for its documented chart types and options. When a requested dashboard visualization cannot be represented by that component, the page may use Chart.js as the sole external fallback.
+
+The approved Chart.js asset is the pinned UMD build:
+
+```js
+'https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js'
+```
+
+Use the runtime asset helpers only for this narrow purpose:
+
+```js
+this.addScript('https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js', {
+    async: true,
+    onload: () => {
+        // Chart is available here.
+    }
+})
+```
+
+- `this.addScript(url, { async, onload })` appends a script and invokes `onload` after it loads. It reuses a URL already added by the runtime and invokes that callback immediately.
+- `this.addStyle(url)` appends a stylesheet. It is allowed only when an approved chart library requires a pinned stylesheet. Chart.js requires no stylesheet; do not emit `addStyle` for Chart.js.
+- Do not inject arbitrary assets, request another CDN library, or use unpinned URLs. Do not use `window`, `document`, or arbitrary browser globals.
+- The Chart.js UMD build exposes `Chart`. Access that global only in the `onload` callback for the approved script, then pass it to a page method if needed.
+
+For a Chart.js chart, the template must contain a `<canvas ref="...">`, state must include `isChartLoading`, `chartError`, and the chart instance, and rendering must wait for `onload`. Before creating or replacing a chart, verify that the required data exists and is non-empty. Destroy the previous instance before reuse and call `.destroy()` in `beforeDestroy`. The runtime helper has no error callback, so `chartError` can report validation or Chart.js initialization failures; preserve the loading state until the load callback runs.
+
+### Dashboard example
+
+Assume `pageData.salesByMonth` is a non-empty array of `{ month, revenue, orders }` objects. Built-in column and pie charts handle the standard metrics; the external fallback is reserved here for a radar chart of a selected month.
+
+```vue
+<section class="salesDashboardPage">
+    <b-alert v-if="!hasSalesData" show variant="secondary">No sales data is available.</b-alert>
+    <platon-chart v-else :options="salesChartOptions"></platon-chart>
+    <platon-chart v-if="hasSalesData" :options="ordersChartOptions"></platon-chart>
+
+    <section class="radarPanel" aria-label="Selected month performance">
+        <b-alert v-if="isRadarLoading" show variant="info">Loading chart…</b-alert>
+        <b-alert v-else-if="radarError" show variant="danger">{{ radarError }}</b-alert>
+        <b-alert v-else-if="!hasRadarData" show variant="secondary">No selected-month data is available.</b-alert>
+        <canvas v-else ref="radarChart"></canvas>
+    </section>
+</section>
+```
+
+```js
+{
+    data() {
+        return {
+            isRadarLoading: true,
+            radarError: '',
+            radarChartInstance: null
+        }
+    },
+    computed: {
+        salesRows() {
+            return Array.isArray(this.pageData.salesByMonth) ? this.pageData.salesByMonth : []
+        },
+        hasSalesData() {
+            return this.salesRows.length > 0
+        },
+        selectedMonth() {
+            return this.salesRows[0] || null
+        },
+        hasRadarData() {
+            return this.selectedMonth && typeof this.selectedMonth.revenue === 'number' && typeof this.selectedMonth.orders === 'number'
+        },
+        salesChartOptions() {
+            return {
+                type: 'column',
+                title: 'Monthly sales',
+                data: this.salesRows,
+                xLabel: 'month',
+                xPoints: {
+                    revenue: 'Revenue',
+                    orders: 'Orders'
+                }
+            }
+        },
+        ordersChartOptions() {
+            return {
+                type: 'pie',
+                title: 'Orders by month',
+                data: this.salesRows,
+                xPoints: {
+                    month: 'orders'
+                }
+            }
+        }
+    },
+    mounted() {
+        if (!this.hasRadarData) {
+            this.isRadarLoading = false
+            return
+        }
+
+        this.addScript('https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js', {
+            async: true,
+            onload: () => {
+                this.isRadarLoading = false
+                this.$nextTick(() => this.renderRadarChart(Chart))
+            }
+        })
+    },
+    beforeDestroy() {
+        if (this.radarChartInstance) this.radarChartInstance.destroy()
+    },
+    methods: {
+        renderRadarChart(ChartConstructor) {
+            if (!this.hasRadarData || !this.$refs.radarChart) return
+
+            try {
+                if (this.radarChartInstance) this.radarChartInstance.destroy()
+
+                this.radarChartInstance = new ChartConstructor(this.$refs.radarChart, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Revenue', 'Orders'],
+                        datasets: [{
+                            label: this.selectedMonth.month,
+                            data: [this.selectedMonth.revenue, this.selectedMonth.orders]
+                        }]
+                    }
+                })
+            } catch (error) {
+                this.radarError = 'Unable to render the selected-month chart.'
+            }
+        }
+    }
+}
+```
+
 ## Approved global helpers
 
 Use these only when they directly solve the request: `moment`, `platonFileUrl(id)`, `platonImageUrl(id)`, `downloadPlatonFile(id)`, `genpass()`, `plus(...numbers)`, `minus(...numbers)`, `multiply(...numbers)`, and `divide(...numbers)`.
 
-Do not rely on jQuery, `window`, `document`, `localStorage`, `sessionStorage`, direct `fetch`, or unlisted globals.
+Do not rely on jQuery, `window`, `document`, `localStorage`, `sessionStorage`, direct `fetch`, or unlisted globals. The `Chart` identifier is the only allowed exception, and only inside the `onload` callback for the approved Chart.js UMD asset.
 
 ## Data and API pattern
 
@@ -102,4 +236,4 @@ Replace the endpoint and response shape only with values supplied by the develop
 
 ## Forbidden output
 
-Do not generate `import`, `export`, `require`, `module.exports`, `<script>`, `<style>`, `<template>`, Vue 3 APIs, TypeScript, JSX, `eval`, `new Function`, dynamically appended scripts/styles, direct external requests, undocumented APIs, custom local components, or `DynamicPageRenderer`.
+Do not generate `import`, `export`, `require`, `module.exports`, `<script>`, `<style>`, `<template>`, Vue 3 APIs, TypeScript, JSX, `eval`, `new Function`, arbitrary dynamically appended scripts/styles, direct external requests, undocumented APIs, custom local components, or `DynamicPageRenderer`. The only asset exception is the approved pinned Chart.js fallback loaded with `this.addScript`; use `this.addStyle` only for a documented pinned stylesheet required by an approved chart library.
