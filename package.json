@@ -1,6 +1,6 @@
 {
   "name": "@samandar/platon-page",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Install the portable Platon runtime-page skill for Codex or Claude Code.",
   "license": "MIT",
   "bin": {
