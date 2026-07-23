@@ -1,0 +1,7 @@
+# Local agent installation and editor settings
+.agents/
+.vscode/
+
+# Package artifacts
+*.tgz
+node_modules/

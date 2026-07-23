@@ -67,8 +67,18 @@ Generic ChatGPT sessions cannot automatically install or discover Codex skills. 
 ## Repository layout
 
 ```text
-platon-page/
-├── SKILL.md
-├── agents/openai.yaml
-└── references/runtime-contract.md
+.
+├── bin/
+│   └── install.js                 # npm installer CLI
+├── platon-page/                   # canonical skill source
+│   ├── SKILL.md
+│   ├── agents/
+│   │   └── openai.yaml
+│   └── references/
+│       └── runtime-contract.md
+├── package.json
+└── README.md
 ```
+
+Local `.agents/` installations and editor settings are intentionally excluded
+from version control so the skill has one canonical source tree.
