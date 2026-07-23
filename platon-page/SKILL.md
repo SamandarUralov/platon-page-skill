@@ -1,6 +1,6 @@
 ---
 name: platon-page
-description: "Generate or modify self-contained Platon runtime-page editor payloads: a Vue 2.6.12 template, custom CSS, and a Vue Options API JavaScript object. Use for natural-language requests to build or change Platon dynamic pages that are pasted separately into Template, CSS, and JavaScript editors."
+description: "Generate or modify self-contained Platon runtime-page editor payloads with Uzbek user-facing text: a Vue 2.6.12 template, custom CSS, and a Vue Options API JavaScript object. Use for natural-language requests to build or change Platon dynamic pages that are pasted separately into Template, CSS, and JavaScript editors."
 ---
 
 # Platon Runtime Page
@@ -31,6 +31,12 @@ Always return complete replacement payloads in this order:
 5. A brief **Verify** checklist.
 
 Keep each fenced block independently copyable. Do not wrap the template in `<template>` tags, CSS in `<style>` tags, or JavaScript in `<script>` tags. Return all three blocks even when one is minimal.
+
+## Language
+
+- Write all human-visible page text in Uzbek using the Latin alphabet: headings, labels, buttons, helper text, table headings, empty/loading/error states, confirmation messages, sample content, and accessible `alt` or `aria-label` text.
+- Write the assumptions note and verification checklist in Uzbek as well.
+- Keep code identifiers, API fields, localization keys, and other supplied technical contracts unchanged. Use another human language only when the user explicitly requests it.
 
 ## Dashboards and charts
 

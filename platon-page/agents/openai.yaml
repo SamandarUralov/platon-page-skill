@@ -1,4 +1,4 @@
 interface:
   display_name: "Platon Page"
-  short_description: "Generate safe runtime Vue page editors"
-  default_prompt: "Use $platon-page to create a dynamic page with separate template, CSS, and JavaScript editor payloads."
+  short_description: "Generate Uzbek Platon runtime Vue pages"
+  default_prompt: "Use $platon-page to create an Uzbek dynamic page with separate template, CSS, and JavaScript editor payloads."
