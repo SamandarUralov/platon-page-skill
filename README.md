@@ -11,7 +11,7 @@ Ask Codex: `Install the skill from https://github.com/SamandarUralov/platon-page
 Or use the npm installer:
 
 ```bash
-npx -y @samandaruralov/platon-page install --target codex
+npx -y @samandar/platon-page install --target codex
 ```
 
 The installer refuses to overwrite an existing skill unless you add `--force`. You can also install directly from the repository with the bundled Codex installer:
@@ -29,7 +29,7 @@ Restart or begin a new Codex turn after installation. Invoke it with `$platon-pa
 Install it globally so it is available in every Claude Code project:
 
 ```bash
-npx -y @samandaruralov/platon-page install --target claude
+npx -y @samandar/platon-page install --target claude
 ```
 
 Or install it directly from the repository:
